@@ -73,7 +73,8 @@ void red(Picture &p) {
     }
 }
 
-void tint(Picture &p, int tr, int tg, int tb) {
+void tint(Picture &p, int tr, int tg, int tb) 
+{
     int y = 0;
     while (y < p.H) {
         int x = 0;
@@ -87,6 +88,47 @@ void tint(Picture &p, int tr, int tg, int tb) {
         y++;
     }
 }
+    void line(Picture &p, int x1, int y1, int x2, int y2, int r, int g, int b) {
+    int dx = x2 - x1;
+    int dy = y2 - y1;
+    int steps = abs(dx);
+    if (abs(dy) > steps) steps = abs(dy);
+    if (steps == 0) {
+        set_pixel(p, x1, y1, r, g, b);
+        return;
+    }
+    float xInc = dx / (float)steps;
+    float yInc = dy / (float)steps;
+    float x = x1;
+    float y = y1;
+    int i = 0;
+    while (i <= steps) {
+        set_pixel(p, (int)(x + 0.5f), (int)(y + 0.5f), r, g, b);
+        x = x + xInc;
+        y = y + yInc;
+        i++;
+    }
+    }
+
+    void rectangle(Picture &p, int x1, int y1, int x2, int y2, int r, int g, int b)
+    {
+    line(p, x1, y1, x2, y1, r, g, b);
+    line(p, x2, y1, x2, y2, r, g, b);
+    line(p, x2, y2, x1, y2, r, g, b);
+    line(p, x1, y2, x1, y1, r, g, b);
+    }
+
+    void circle(Picture &p, int cx, int cy, int rad, int r, int g, int b)
+    {
+    float angle = 0;
+    while (angle < 6.28318f) {
+        int x = cx + (int)(rad * cos(angle));
+        int y = cy + (int)(rad * sin(angle));
+        set_pixel(p, x, y, r, g, b);
+        angle = angle + 0.01f;
+    }
+    }
+
 int main() {
     img.W = 400;
     img.H = 300;
@@ -163,16 +205,39 @@ int main() {
             tint(img, tr, tg, tb);
             cout << "Applied tint" << endl;
         }
+        if (is_key_pressed('L')) {
+            int x1 = read_number("Line x1: ");
+            int y1 = read_number("Line y1: ");
+            int x2 = read_number("Line x2: ");
+            int y2 = read_number("Line y2: ");
+            line(img, x1, y1, x2, y2, red, green, blue);
+        }
+        if (is_key_pressed('E'))
+        {
+            int x1 = read_number("Rect x1: ");
+            int y1 = read_number("Rect y1: ");
+            int x2 = read_number("Rect x2: ");
+            int y2 = read_number("Rect y2: ");
+            rectangle(img, x1, y1, x2, y2, red, green, blue);
+        }
+        if (is_key_pressed('O')) 
+        {
+            int cx = read_number("Circle cx: ");
+            int cy = read_number("Circle cy: ");
+            int rad = read_number("Circle radius: ");
+            circle(img, cx, cy, rad, red, green, blue);
+        }
         // is_mouse_left_pressed: true only in the one frame the button goes down
-        if (is_mouse_left_pressed()) {
+        if (is_mouse_left_pressed()) 
+        {
             Position pos = get_mouse_pos();
             cout << "Clicked at " << pos.x << ", " << pos.y<< " after " << get_time() << " seconds"<<endl;
         }
 
         // is_mouse_left_down: true in EVERY frame while the button is held
-        if (is_mouse_left_down()) {
+        if (is_mouse_left_down()) 
+        {
             Position pos = get_mouse_pos();
-
             // 5x5 patch (25 pixels around cursor), clamped to image bounds
             int dy = -2;
             while (dy <= 2) {
@@ -180,7 +245,8 @@ int main() {
                 while (dx <= 2) {
                     int px = pos.x + dx;
                     int py = pos.y + dy;
-                    if (px >= 0 && px < img.W && py >= 0 && py < img.H) {
+                    if (px >= 0 && px < img.W && py >= 0 && py < img.H) 
+                    {
                         img.pic[py][px][0] = red;
                         img.pic[py][px][1] = green;
                         img.pic[py][px][2] = blue;
