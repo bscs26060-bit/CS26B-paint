@@ -1,15 +1,97 @@
+// Roll number: 26060
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
+#include <fstream>
+#include <cmath>
 using namespace std;
 
-Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
+Picture img;
+Picture temp;
 
+void set_pixel(Picture &p, int x, int y, int r, int g, int b) {
+    if (x >= 0 && x < p.W && y >= 0 && y < p.H) {
+        if (r < 0) r = 0; if (r > 255) r = 255;
+        if (g < 0) g = 0; if (g > 255) g = 255;
+        if (b < 0) b = 0; if (b > 255) b = 255;
+        p.pic[y][x][0] = r;
+        p.pic[y][x][1] = g;
+        p.pic[y][x][2] = b;
+    }
+}
+
+void clear_canvas(Picture &p) {
+    int y = 0;
+    while (y < p.H) {
+        int x = 0;
+        while (x < p.W) {
+            p.pic[y][x][0] = 255;
+            p.pic[y][x][1] = 255;
+            p.pic[y][x][2] = 255;
+            x++;
+        }
+        y++;
+    }
+}
+
+int read_number(const char prompt[]) {
+    int num;
+    cout << prompt;
+    while (!(cin >> num)) {
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout << "Invalid input. Try again: ";
+    }
+    return num;
+}
+
+void grey(Picture &p) {
+    int y = 0;
+    while (y < p.H) {
+        int x = 0;
+        while (x < p.W) {
+            int avg = (p.pic[y][x][0] + p.pic[y][x][1] + p.pic[y][x][2]) / 3;
+            p.pic[y][x][0] = avg;
+            p.pic[y][x][1] = avg;
+            p.pic[y][x][2] = avg;
+            x++;
+        }
+        y++;
+    }
+}
+
+void red(Picture &p) {
+    int y = 0;
+    while (y < p.H) {
+        int x = 0;
+        while (x < p.W) {
+            p.pic[y][x][1] = 0;
+            p.pic[y][x][2] = 0;
+            x++;
+        }
+        y++;
+    }
+}
+
+void tint(Picture &p, int tr, int tg, int tb) {
+    int y = 0;
+    while (y < p.H) {
+        int x = 0;
+        while (x < p.W) {
+            int nr = (p.pic[y][x][0] + tr) / 2;
+            int ng = (p.pic[y][x][1] + tg) / 2;
+            int nb = (p.pic[y][x][2] + tb) / 2;
+            set_pixel(p, x, y, nr, ng, nb);
+            x++;
+        }
+        y++;
+    }
+}
 int main() {
     img.W = 400;
     img.H = 300;
 
-     int red = 0;
+    int red = 0;
     int green = 0;
     int blue = 0;
 
@@ -65,7 +147,22 @@ int main() {
                 y++;
             }
         }
-
+        if (is_key_pressed('G')) {
+            grey(img);
+            cout << "Applied grey filter" << endl;
+        }
+        if (is_key_pressed('R')) 
+       {
+         ::red(img);
+         cout << "Applied red filter" << endl;
+       }
+        if (is_key_pressed('T')) {
+            int tr = read_number("Enter tint Red (0-255): ");
+            int tg = read_number("Enter tint Green (0-255): ");
+            int tb = read_number("Enter tint Blue (0-255): ");
+            tint(img, tr, tg, tb);
+            cout << "Applied tint" << endl;
+        }
         // is_mouse_left_pressed: true only in the one frame the button goes down
         if (is_mouse_left_pressed()) {
             Position pos = get_mouse_pos();
