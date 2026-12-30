@@ -129,7 +129,115 @@ void tint(Picture &p, int tr, int tg, int tb)
     }
     }
 
-int main() {
+    void triangle(Picture &p, int x1, int y1, int x2, int y2, int x3, int y3, int r, int g, int b) {
+    line(p, x1, y1, x2, y2, r, g, b);
+    line(p, x2, y2, x3, y3, r, g, b);
+    line(p, x3, y3, x1, y1, r, g, b);
+}
+
+void arc(Picture &p, int cx, int cy, int rad, int startDeg, int endDeg, int r, int g, int b) {
+    float startRad = startDeg * 3.14159f / 180.0f;
+    float endRad = endDeg * 3.14159f / 180.0f;
+    float angle = startRad;
+    while (angle <= endRad) 
+    {
+        int x = cx + (int)(rad * cos(angle));
+        int y = cy + (int)(rad * sin(angle));
+        set_pixel(p, x, y, r, g, b);
+        angle = angle + 0.01f;
+    }
+}
+
+void shape(Picture &p, int r, int g, int b) {
+    cout << "1: Rectangle  2: Circle  3: Triangle  4: Arc" << endl;
+    int choice = read_number("Pick shape: ");
+    if (choice == 1) 
+    {
+        int x1 = read_number("x1: "), y1 = read_number("y1: ");
+        int x2 = read_number("x2: "), y2 = read_number("y2: ");
+        rectangle(p, x1, y1, x2, y2, r, g, b);
+    } else if (choice == 2) {
+        int cx = read_number("cx: "), cy = read_number("cy: "), rad = read_number("radius: ");
+        circle(p, cx, cy, rad, r, g, b);
+    } else if (choice == 3) 
+    {
+        int x1 = read_number("x1: "), y1 = read_number("y1: ");
+        int x2 = read_number("x2: "), y2 = read_number("y2: ");
+        int x3 = read_number("x3: "), y3 = read_number("y3: ");
+        triangle(p, x1, y1, x2, y2, x3, y3, r, g, b);
+    } else if (choice == 4)
+    {
+        int cx = read_number("cx: "), cy = read_number("cy: "), rad = read_number("radius: ");
+        int s = read_number("start angle: "), e = read_number("end angle: ");
+        arc(p, cx, cy, rad, s, e, r, g, b);
+    }
+}
+void text(Picture &p, const char str[], int x, int y, int r, int g, int b) 
+{
+    int i = 0;
+    while (str[i] != '\0') 
+    {
+        char ch = str[i];
+        if (ch >= 'a' && ch <= 'z') ch = ch - 32; // make uppercase
+
+        // each letter fits in a 10 wide x 20 tall box
+        int x1 = x + i * 16;
+        int x2 = x1 + 10;
+        int xm = x1 + 5;   // middle x
+        int y1 = y;
+        int y2 = y + 20;
+        int ym = y + 10;   // middle y
+
+        if (ch == 'A') 
+        {
+            line(p, x1, y2, xm, y1, r, g, b);
+            line(p, xm, y1, x2, y2, r, g, b);
+            line(p, x1 + 2, ym + 2, x2 - 2, ym + 2, r, g, b);
+        } 
+        else if (ch == 'E') 
+        {
+            line(p, x1, y1, x1, y2, r, g, b);
+            line(p, x1, y1, x2, y1, r, g, b);
+            line(p, x1, ym, x2, ym, r, g, b);
+            line(p, x1, y2, x2, y2, r, g, b);
+        } 
+        else if (ch == 'H') 
+        {
+            line(p, x1, y1, x1, y2, r, g, b);
+            line(p, x2, y1, x2, y2, r, g, b);
+            line(p, x1, ym, x2, ym, r, g, b);
+        } 
+        else if (ch == 'I') 
+        {
+            line(p, x1, y1, x2, y1, r, g, b);
+            line(p, xm, y1, xm, y2, r, g, b);
+            line(p, x1, y2, x2, y2, r, g, b);
+        } 
+        else if (ch == 'L') 
+        {
+            line(p, x1, y1, x1, y2, r, g, b);
+            line(p, x1, y2, x2, y2, r, g, b);
+        } else if (ch == 'O') 
+        {
+            rectangle(p, x1, y1, x2, y2, r, g, b);
+        }
+         else if (ch == 'T') 
+        {
+            line(p, x1, y1, x2, y1, r, g, b);
+            line(p, xm, y1, xm, y2, r, g, b);
+        } 
+        else if (ch != ' ')
+        {
+            rectangle(p, x1, y1, x2, y2, r, g, b);
+        }
+
+        i++;
+    }
+}
+ 
+
+int main() 
+{
     img.W = 400;
     img.H = 300;
 
@@ -226,6 +334,28 @@ int main() {
             int cy = read_number("Circle cy: ");
             int rad = read_number("Circle radius: ");
             circle(img, cx, cy, rad, red, green, blue);
+        }
+        if (is_key_pressed('Y')) {
+            int x1 = read_number("x1: "), y1 = read_number("y1: ");
+            int x2 = read_number("x2: "), y2 = read_number("y2: ");
+            int x3 = read_number("x3: "), y3 = read_number("y3: ");
+            triangle(img, x1, y1, x2, y2, x3, y3, red, green, blue);
+        }
+        if (is_key_pressed('A')) {
+            int cx = read_number("cx: "), cy = read_number("cy: "), rad = read_number("radius: ");
+            int s = read_number("start deg: "), e = read_number("end deg: ");
+            arc(img, cx, cy, rad, s, e, red, green, blue);
+        }
+        if (is_key_pressed('H')) {
+            shape(img, red, green, blue);
+        }
+        if (is_key_pressed('X')) {
+            char msg[50];
+            cout << "Enter single word text: ";
+            cin >> msg;
+            int tx = read_number("Text x: ");
+            int ty = read_number("Text y: ");
+            text(img, msg, tx, ty, red, green, blue);
         }
         // is_mouse_left_pressed: true only in the one frame the button goes down
         if (is_mouse_left_pressed()) 
