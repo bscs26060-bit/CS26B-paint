@@ -234,7 +234,104 @@ void text(Picture &p, const char str[], int x, int y, int r, int g, int b)
         i++;
     }
 }
- 
+void border(Picture &p, int thick, int r, int g, int b) 
+{
+    int y = 0;
+    while (y < p.H) 
+    {
+        int x = 0;
+        while (x < p.W) 
+        {
+            if (x < thick || x >= p.W - thick || y < thick || y >= p.H - thick) 
+            {
+                set_pixel(p, x, y, r, g, b);
+            }
+            x++;
+        }
+        y++;
+    }
+}
+
+void frame(Picture &p, int thick, int r, int g, int b) 
+{
+    int newW = p.W + thick * 2;
+    int newH = p.H + thick * 2;
+    if (newW > 1000 || newH > 1000) return;
+
+    temp.W = newW;
+    temp.H = newH;
+    int y = 0;
+    while (y < newH) 
+    {
+        int x = 0;
+        while (x < newW) 
+        {
+            if (x < thick || x >= newW - thick || y < thick || y >= newH - thick) 
+            {
+                set_pixel(temp, x, y, r, g, b);
+            } 
+            else 
+            {
+                temp.pic[y][x][0] = p.pic[y - thick][x - thick][0];
+                temp.pic[y][x][1] = p.pic[y - thick][x - thick][1];
+                temp.pic[y][x][2] = p.pic[y - thick][x - thick][2];
+            }
+            x++;
+        }
+        y++;
+    }
+    p = temp;
+}
+
+void mirror(Picture &p) 
+{
+    int y = 0;
+    while (y < p.H) 
+    {
+        int x = 0;
+        while (x < p.W / 2) 
+        {
+            int opp = p.W - 1 - x;
+            int c = 0;
+            while (c < 3) 
+            {
+                unsigned char t = p.pic[y][x][c];
+                p.pic[y][x][c] = p.pic[y][opp][c];
+                p.pic[y][opp][c] = t;
+                c++;
+            }
+            x++;
+        }
+        y++;
+    }
+}
+
+void crop(Picture &p, int x1, int y1, int x2, int y2) 
+{
+    if (x1 < 0) x1 = 0; if (y1 < 0) y1 = 0;
+    if (x2 >= p.W) x2 = p.W - 1;
+    if (y2 >= p.H) y2 = p.H - 1;
+    if (x2 <= x1 || y2 <= y1) return;
+
+    int nw = x2 - x1;
+    int nh = y2 - y1;
+    temp.W = nw;
+    temp.H = nh;
+    int y = 0;
+    while (y < nh) 
+    {
+        int x = 0;
+        while (x < nw) 
+        {
+            temp.pic[y][x][0] = p.pic[y1 + y][x1 + x][0];
+            temp.pic[y][x][1] = p.pic[y1 + y][x1 + x][1];
+            temp.pic[y][x][2] = p.pic[y1 + y][x1 + x][2];
+            x++;
+        }
+        y++;
+    }
+    p = temp;
+}
 
 int main() 
 {
@@ -356,6 +453,26 @@ int main()
             int tx = read_number("Text x: ");
             int ty = read_number("Text y: ");
             text(img, msg, tx, ty, red, green, blue);
+        }
+        if (is_key_pressed('B')) 
+        {
+            int t = read_number("Border thickness: ");
+            border(img, t, red, green, blue);
+        }
+        if (is_key_pressed('F')) 
+        {
+            int t = read_number("Frame thickness: ");
+            frame(img, t, red, green, blue);
+        }
+        if (is_key_pressed('M')) 
+        {
+            mirror(img);
+        }
+        if (is_key_pressed('P')) 
+        {
+            int x1 = read_number("Crop x1: "), y1 = read_number("Crop y1: ");
+            int x2 = read_number("Crop x2: "), y2 = read_number("Crop y2: ");
+            crop(img, x1, y1, x2, y2);
         }
         // is_mouse_left_pressed: true only in the one frame the button goes down
         if (is_mouse_left_pressed()) 
